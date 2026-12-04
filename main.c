@@ -1,4 +1,4 @@
-#if 1
+#if 0
 #include "stdio.h"
 #include "stdlib.h"
 
@@ -170,6 +170,107 @@ void destruir(TabelaHash* tabela) {
 
 	free(tabela);
 	tabela = NULL;
+}
+
+#endif
+
+#if 1
+#include "stdio.h"
+#include "stdlib.h"
+
+typedef struct NoArvore {
+	int chave;
+	struct NoArvore* esq, * dir;
+} NoArvore;
+
+NoArvore* criar_no(int chave);
+int inserir_abb(NoArvore** raiz, int chave);
+NoArvore* buscar_no(NoArvore* raiz, int chave);
+void em_ordem(const NoArvore* raiz);
+void liberar_abb(NoArvore* raiz);
+
+int main() {
+	NoArvore* abb = NULL;
+
+	inserir_abb(&abb, 40);
+	inserir_abb(&abb, 20);
+	inserir_abb(&abb, 60);
+	inserir_abb(&abb, 10);
+	inserir_abb(&abb, 30);
+	inserir_abb(&abb, 40);
+	inserir_abb(&abb, 70);
+	inserir_abb(&abb, 25);
+	inserir_abb(&abb, 35);
+
+	em_ordem(abb);
+
+	
+
+	return 0;
+}
+
+NoArvore* criar_no(int chave) {
+	NoArvore* node = malloc(sizeof(*node));
+	if (node == NULL) return NULL;
+
+	node->chave = chave;
+	node->dir = node->esq = NULL;
+	return node;
+}
+
+int inserir_abb(NoArvore** raiz, int chave) {
+	if (raiz == NULL) return -1;
+
+	NoArvore* pai = NULL;
+	NoArvore* atual = *raiz;
+
+	while (atual != NULL) {
+		pai = atual;
+		if (atual->chave == chave) return 0;
+		if (chave < atual->chave)
+			atual = atual->esq;
+		else
+			atual = atual->dir;
+	}
+
+	NoArvore* node = criar_no(chave);
+	if (node == NULL) return -1;
+
+	if (pai == NULL) *raiz = node;
+	else if (pai->chave > chave) pai->esq = node;
+	else pai->dir = node;
+
+	return 1;
+}
+
+NoArvore* buscar_no(NoArvore* raiz, int chave) {
+	if (raiz == NULL) return NULL;
+
+	NoArvore* aux = raiz;
+	
+	while (aux != NULL) {
+		if (aux->chave == chave) return aux;
+		if (chave > aux->chave) aux = aux->dir;
+		if (chave < aux->chave) aux = aux->esq;
+	}
+
+	return NULL;
+}
+
+void em_ordem(const NoArvore* raiz) {
+	if (raiz == NULL) return;
+
+	em_ordem(raiz->dir);
+	printf("%d, ", raiz->chave);
+	em_ordem(raiz->esq);
+}
+
+void liberar_abb(NoArvore* raiz) {
+	if (raiz == NULL) return;
+
+	liberar_abb(raiz->esq);
+	liberar_abb(raiz->dir);
+	free(raiz);
 }
 
 #endif
