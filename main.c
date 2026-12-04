@@ -19,14 +19,56 @@ void inicializar_hash_table(TabelaHash* tabela);
 int hash(const int chave);
 NoHash* buscar_hash(TabelaHash* tabela, int chave, int* inspecoes);
 int inserir_hash(TabelaHash* tabela, int chave, double valor);
+int remover_hash(TabelaHash* tabela, int chave);
+void destruir(TabelaHash* tabela);
 
 int main() {
 	TabelaHash hash_table;
 
 	inicializar_hash_table(&hash_table);
 
+	inserir_hash(&hash_table, 10, 1.5);
+	inserir_hash(&hash_table, 17, 2.5);
+	inserir_hash(&hash_table, 24, 3.5);
+	inserir_hash(&hash_table, 5, 4.5);
+	inserir_hash(&hash_table, 8, 5.5);
+
+	printf("Quantidade atual: %d\n\n", hash_table.quantidade);
+
 	int insp;
-	buscar_hash(&hash_table, 17, &insp);
+	NoHash* aux;
+
+	printf("Buscando chave 17...\n");
+
+	aux = buscar_hash(&hash_table, 17, &insp);
+
+	if (aux != NULL)
+		printf("Chave: %d | Valor: %.2lf | Inspecoes: %d\n\n",
+			aux->chave, aux->valor, insp);
+	else
+		printf("Chave nao encontrada | Inspecoes: %d\n\n", insp);
+
+	printf("Buscando chave 99...\n");
+
+	aux = buscar_hash(&hash_table, 99, &insp);
+
+	if (aux != NULL)
+		printf("Chave: %d | Valor: %.2lf | Inspecoes: %d\n\n",
+			aux->chave, aux->valor, insp);
+	else
+		printf("Chave nao encontrada | Inspecoes: %d\n\n", insp);
+
+	printf("Atualizando chave 17...\n");
+
+	inserir_hash(&hash_table, 17, 9.5);
+
+	aux = buscar_hash(&hash_table, 17, &insp);
+
+	if (aux != NULL)
+		printf("Chave: %d | Valor: %.2lf | Inspecoes: %d\n\n",
+			aux->chave, aux->valor, insp);
+
+	printf("Quantidade final: %d\n", hash_table.quantidade);
 
 	return 0;
 }
@@ -78,13 +120,56 @@ int inserir_hash(TabelaHash* tabela, int chave, double valor) {
 
 	int index = hash(chave);
 
-	NoHash* aux = tabela->baldes[index];
-
-	hash_node->prox = aux;
+	hash_node->prox = tabela->baldes[index];
 	tabela->baldes[index] = hash_node;
 	(tabela->quantidade)++;
 
 	return 1;
+}
+
+int remover_hash(TabelaHash* tabela, int chave) {
+	if (tabela == NULL || chave < 0) return 0;
+
+	int insp;
+	NoHash* hash_node_procurado = buscar_hash(tabela, chave, &insp);
+
+	if (hash_node_procurado == NULL) return 0;
+
+	int index = hash(chave);
+	if (hash_node_procurado == tabela->baldes[index]) {
+		tabela->baldes[index] = hash_node_procurado->prox;
+		free(hash_node_procurado);
+		tabela->quantidade--;
+		return 1;
+	}
+
+	NoHash* aux = tabela->baldes[index];
+	while (aux->prox != hash_node_procurado)
+		aux = aux->prox;
+
+	aux->prox = hash_node_procurado->prox;
+	free(hash_node_procurado);
+	tabela->quantidade--;
+	return 1;
+}
+
+void destruir(TabelaHash* tabela) {
+	if (tabela == NULL) return;
+
+	for (int i = 0; i < TAM; i++) {
+		NoHash* aux = tabela->baldes[i];
+
+		while (aux != NULL) {
+			NoHash* next = aux->prox;
+			free(aux);
+			aux = next;
+		}
+
+		tabela->baldes[i] = NULL;
+	}
+
+	free(tabela);
+	tabela = NULL;
 }
 
 #endif
